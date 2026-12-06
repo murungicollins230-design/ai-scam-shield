@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Scam Shield — check a message before you act</title>
+<meta name="description" content="Paste a suspicious SMS, WhatsApp message, email or link. Get a risk verdict, the red flags, and what to do next.">
+<style>
+  :root{
+    --bg:#eef2f7; --card:#fff; --ink:#0f172a; --muted:#5b6b82; --line:#dbe3ee;
+    --safe:#15803d; --susp:#b45309; --likely:#c2410c; --danger:#b91c1c;
+    --shadow:0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px 64px}
+  header{
+    background:linear-gradient(160deg,#0b1f33,#123a5a 60%,#0e4f6e);
+    color:#fff;padding:28px 0 34px;margin-bottom:-22px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto;padding:0 16px}
+  .brand svg{flex:0 0 auto}
+  .brand h1{font-size:1.15rem;margin:0;letter-spacing:.2px;font-weight:650}
+  .brand span{font-size:.78rem;color:#a9c6dd;display:block;font-weight:400;letter-spacing:.3px}
+  .lede{max-width:720px;margin:14px auto 0;padding:0 16px;color:#dbe9f4;font-size:.95rem}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+  .card + .card{margin-top:14px}
+
+  textarea{
+    width:100%;min-height:132px;resize:vertical;border:1px solid var(--line);
+    border-radius:12px;padding:14px;font:inherit;color:var(--ink);background:#fafcff;
+  }
+  textarea:focus{outline:2px solid #1d6fa5;outline-offset:1px;background:#fff}
+  .row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .count{color:var(--muted);font-size:.8rem;margin-left:auto}
+  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid transparent}
+  .primary{
+    background:#12628f;color:#fff;padding:12px 20px;font-weight:600;min-width:150px;
+    transition:background .15s;
+  }
+  .primary:hover{background:#0e4f73}
+  .primary:disabled{opacity:.55;cursor:not-allowed}
+  .ghost{background:#f3f7fb;border-color:var(--line);color:#24405c;padding:8px 12px;font-size:.85rem}
+  .ghost:hover{background:#e8f0f8}
+  .examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .examples small{width:100%;color:var(--muted);font-size:.78rem;margin-bottom:-2px}
+
+  #result{margin-top:14px}
+  .verdict{
+    display:flex;gap:14px;align-items:center;border-radius:14px;padding:16px;
+    border:1px solid;background:#fff;
+  }
+  .v-badge{
+    flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
+    font-size:1.4rem;font-weight:700;color:#fff;background:#64748b;
+  }
+  .v-text strong{display:block;font-size:1.15rem;line-height:1.25}
+  .v-text span{color:var(--muted);font-size:.85rem}
+  .meter{height:7px;border-radius:99px;background:#e6ecf4;margin-top:12px;overflow:hidden}
+  .meter i{display:block;height:100%;width:0;border-radius:99px;transition:width .5s ease}
+  .tactic{
+    display:inline-block;margin-top:12px;padding:4px 10px;border-radius:99px;
+    background:#eef4fb;border:1px solid var(--line);color:#31597c;font-size:.78rem;
+  }
+
+  h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+  .msg{
+    white-space:pre-wrap;word-break:break-word;font-size:.95rem;
+    background:#fafcff;border:1px solid var(--line);border-radius:12px;padding:14px;
+  }
+  mark{border-radius:4px;padding:1px 2px;color:inherit;background:#fde68a;box-shadow:0 1px 0 #eab308 inset}
+  mark.hi{background:#fecaca;box-shadow:0 1px 0 #ef4444 inset}
+  mark.mid{background:#fed7aa;box-shadow:0 1px 0 #f97316 inset}
+
+  .flags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{font-size:.8rem;background:#fff5f5;border:1px solid #f3c6c6;color:#9a2b2b;padding:5px 10px;border-radius:99px}
+
+  .cols{display:grid;gap:14px}
+  @media(min-width:640px){ .cols{grid-template-columns:1fr 1fr} }
+  ul{margin:0;padding-left:1.1em}
+  li{margin:.35em 0}
+  .do h2{color:var(--safe)} .dont h2{color:var(--danger)}
+  .do li::marker{color:var(--safe)} .dont li::marker{color:var(--danger)}
+
+  .note{color:var(--muted);font-size:.78rem;margin-top:14px}
+  .engine{
+    display:inline-flex;align-items:center;gap:6px;font-size:.75rem;color:#31597c;
+    background:#eef4fb;border:1px solid var(--line);border-radius:99px;padding:3px 9px;
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:#16a34a}
+  .dot.off{background:#94a3b8}
+
+  .skeleton{height:14px;border-radius:6px;background:linear-gradient(90deg,#e9eef5,#f5f8fc,#e9eef5);
+    background-size:200% 100%;animation:sh 1.2s linear infinite;margin:8px 0}
+  @keyframes sh{to{background-position:-200% 0}}
+  .hidden{display:none!important}
+  .err{background:#fef2f2;border:1px solid #f5c2c2;color:#9a2b2b;border-radius:12px;padding:12px;font-size:.9rem}
+  footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:26px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 2.5 4.5 5.5v6c0 5 3.2 8.6 7.5 10 4.3-1.4 7.5-5 7.5-10v-6L12 2.5Z"
+            fill="#1c82b3" stroke="#9fd3ea" stroke-width="1.2"/>
+      <path d="M8.4 12.2l2.3 2.3 4.9-4.9" stroke="#fff" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h1>AI Scam Shield<span>UGANDA &amp; EAST AFRICA</span></h1>
+  </div>
+  <p class="lede">Paste a suspicious SMS, WhatsApp message, email or link. See the red flags, the trick being used, and exactly what to do next.</p>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <textarea id="msg" maxlength="4000" placeholder="Paste the message here… e.g. &quot;Dear customer, your mobile money account has been flagged…&quot;"></textarea>
+    <div class="row">
+      <button class="primary" id="go">Check this message</button>
+      <span class="count" id="count">0 / 4000</span>
+    </div>
+    <div class="examples">
+      <small>No message handy? Try one:</small>
+      <button class="ghost" data-ex="momo">Mobile money reversal</button>
+      <button class="ghost" data-ex="ura">Fake URA refund</button>
+      <button class="ghost" data-ex="real">A real MTN alert</button>
+    </div>
+  </div>
+
+  <div id="result" aria-live="polite"></div>
+
+  <footer>
+    Risk assessment, not a guarantee. Nothing you paste is stored.
+  </footer>
+</div>
+
+<script>
+const EX = {
+  momo: "Dear customer, your mobile money account has been flagged for a fraudulent reversal of UGX 450,000. Dial *165*1*4# now and enter your PIN to cancel the reversal before 6pm today.",
+  ura: "URA: You have a tax refund of UGX 780,000. Submit your bank details at http://ura-refund-ug.top/claim within 48 hours.",
+  real: "MTN Mobile Money: You have received UGX 150,000 from 0772 456 789 (MUKASA JOHN). Your new balance is UGX 320,450. Transaction ID 1234567890. Do not share your PIN."
+};
+
+const COLORS = {
+  "Looks Safe":   {c:"#15803d", bg:"#f0fdf4", b:"#bbe5c8", g:"✓"},
+  "Suspicious":   {c:"#b45309", bg:"#fffbeb", b:"#f5dfa4", g:"!"},
+  "Likely Scam":  {c:"#c2410c", bg:"#fff7ed", b:"#f6cfae", g:"!"},
+  "Dangerous":    {c:"#b91c1c", bg:"#fef2f2", b:"#f2b8b8", g:"✕"}
+};
+
+const $ = s => document.querySelector(s);
+const msg = $("#msg"), go = $("#go"), out = $("#result");
+
+msg.addEventListener("input", () => {
+  $("#count").textContent = msg.value.length + " / 4000";
+});
+
+document.querySelectorAll("[data-ex]").forEach(b => {
+  b.addEventListener("click", () => {
+    msg.value = EX[b.dataset.ex];
+    msg.dispatchEvent(new Event("input"));
+    check();
+  });
+});
+
+go.addEventListener("click", check);
+msg.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") check();
+});
+
+function esc(s){
+  return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function highlight(text, flags){
+  const f = (flags || []).filter(x => x.end > x.start).sort((a,b) => a.start - b.start);
+  let html = "", pos = 0;
+  for (const s of f){
+    if (s.start < pos) continue;
+    html += esc(text.slice(pos, s.start));
+    const cls = s.weight >= 30 ? "hi" : s.weight >= 15 ? "mid" : "";
+    html += '<mark class="' + cls + '" title="' + esc(s.label) + '">' +
+            esc(text.slice(s.start, s.end)) + "</mark>";
+    pos = s.end;
+  }
+  return html + esc(text.slice(pos));
+}
+
+function render(d){
+  const v = COLORS[d.verdict] || COLORS["Suspicious"];
+  const flags = d.flags || [];
+  const labels = [...new Set(flags.map(f => f.label))];
+
+  out.innerHTML =
+    '<div class="card">' +
+      '<div class="verdict" style="background:' + v.bg + ';border-color:' + v.b + '">' +
+        '<div class="v-badge" style="background:' + v.c + '">' + v.g + '</div>' +
+        '<div class="v-text"><strong style="color:' + v.c + '">' + esc(d.verdict) + '</strong>' +
+          '<span>Risk score ' + d.score + ' / 100' + (labels.length ? " · " + labels.length + " red flag" + (labels.length > 1 ? "s" : "") : "") + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="meter"><i style="width:' + d.score + '%;background:' + v.c + '"></i></div>' +
+      (d.verdict === "Looks Safe" ? "" : '<span class="tactic">Trick: ' + esc(d.tactic) + '</span>') +
+    '</div>' +
+
+    '<div class="card"><h2>What we saw in your message</h2>' +
+      '<div class="msg">' + highlight(d.text, flags) + '</div>' +
+      (labels.length ? '<div class="flags">' + labels.map(l => '<span class="chip">' + esc(l) + '</span>').join("") + '</div>' : "") +
+    '</div>' +
+
+    '<div class="card"><h2>What is going on</h2><p style="margin:0">' +
+      esc(d.llm_explanation || d.explanation) + '</p>' +
+      '<div style="margin-top:12px"><span class="engine"><span class="dot' + (d.engine === "rules+llm" ? "" : " off") + '"></span>' +
+        (d.engine === "rules+llm" ? "Rules + AI explanation" : "Rules engine (AI unavailable)") + '</span></div>' +
+    '</div>' +
+
+    '<div class="card"><div class="cols">' +
+      '<div class="do"><h2>Do this now</h2><ul>' + d.advice.do.map(x => "<li>" + esc(x) + "</li>").join("") + '</ul></div>' +
+      '<div class="dont"><h2>Don\'t do this</h2><ul>' + d.advice.avoid.map(x => "<li>" + esc(x) + "</li>").join("") + '</ul></div>' +
+    '</div><p class="note">' + esc(d.disclaimer || "") + '</p></div>';
+}
+
+async function check(){
+  const text = msg.value.trim();
+  if (!text){ msg.focus(); return; }
+  go.disabled = true;
+  go.textContent = "Checking…";
+  out.innerHTML = '<div class="card"><div class="skeleton" style="width:55%"></div>' +
+                  '<div class="skeleton" style="width:85%"></div>' +
+                  '<div class="skeleton" style="width:70%"></div></div>';
+  try{
+    const r = await fetch("/api/analyze", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text})
+    });
+    const d = await r.json();
+    if (!r.ok){ throw new Error(d.error || "Something went wrong."); }
+    d.text = text;
+    render(d);
+  }catch(e){
+    out.innerHTML = '<div class="err">' + esc(e.message) + "</div>";
+  }finally{
+    go.disabled = false;
+    go.textContent = "Check this message";
+  }
+}
+</script>
+</body>
+</html>
