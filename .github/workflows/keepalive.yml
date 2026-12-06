@@ -1,0 +1,17 @@
+name: keep-alive
+
+# Render's free tier sleeps after ~15 minutes idle. Ping every 10 minutes so a
+# judge opening the demo does not wait ~50 seconds for a cold start.
+# Remove this workflow after the hackathon if you want the instance to sleep.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping health endpoint
+        run: curl -fsS --max-time 60 https://ai-scam-shield-rkjz.onrender.com/api/health
