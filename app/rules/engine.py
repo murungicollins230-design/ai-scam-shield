@@ -26,7 +26,7 @@ URL_RE = re.compile(
       | www\.[^\s<>"']+
       | \b[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*
         \.(?:com|net|org|info|xyz|top|click|online|link|site|shop|icu|cyou|sbs|rest|
-             biz|live|club|ug|io|me|app|tk|ml|ga|cf|apk|zip|mov|ke|co)
+             biz|live|club|ug|io|me|app|tk|ml|ga|cf|apk|zip|mov|ke|co|ly)
         (?:/[^\s<>"']*)?
     )
     """
@@ -73,10 +73,14 @@ def _lev(a: str, b: str) -> int:
 
 
 def _brand_hit(host: str) -> str | None:
-    """Return the impersonated brand if the host uses a brand without being official."""
-    flat = host.replace("-", "").replace(".", "")
+    """Return the impersonated brand if the host uses a brand without being official.
+
+    Match whole labels only: `ura-refund-ug.top` splits to ura/refund/ug and hits,
+    while `natura.com`, `nirajournal.org` and `pricepolice.com` stay clean.
+    """
+    tokens = re.split(r"[.\-_]", host)
     for brand, official in BRANDS.items():
-        if brand not in flat:
+        if brand not in tokens:
             continue
         if any(host == o or host.endswith("." + o) for o in official):
             continue
@@ -148,11 +152,14 @@ def analyze(text: str) -> dict:
         })
 
     # --- links ---
+    impersonated = False
     for m in URL_RE.finditer(norm):
         raw = _clean_url(text[m.start():m.end()])
         if not raw:
             continue
         for label, weight, cat in url_flags(raw):
+            if label.startswith(("Domain imitates", "Domain looks like")):
+                impersonated = True
             add(label, weight, m.start(), m.start() + len(raw), cat, f"url:{label}")
 
     # --- phrase signals ---
@@ -160,6 +167,8 @@ def analyze(text: str) -> dict:
         for m in re.finditer(pattern, norm, re.IGNORECASE):
             if weight > 0 and NEGATION.search(norm[max(0, m.start() - 12):m.start()]):
                 continue
+            if sid in matched:
+                break  # count each signal once; repeats inflate the score
             add(label, weight, m.start(), m.end(), cat, sid)
 
     # --- structural rules (the defining shapes of a scam) ---
@@ -175,7 +184,8 @@ def analyze(text: str) -> dict:
     threat = has("threat_block", "threat_arrest", "threat_expose", "sim_swap")
 
     floors = []
-    if has("asks_pin", "asks_pin_rev", "asks_bank"):
+    reason_flags: list[dict] = []
+    if has("asks_pin", "asks_pin_rev", "spaced_pin", "asks_bank"):
         floors.append((78, "Asks you to hand over a secret"))
     if promise and money:
         floors.append((72, "Wants payment before delivering a promise"))
@@ -193,12 +203,30 @@ def analyze(text: str) -> dict:
             and re.search(r"\b(?:forward|send|share|read|give|tell)\b", norm)
             and not has("protect_pin", "protect_never")):
         floors.append((80, "Tells you to pass on a code or PIN"))
+    if has("gift_card") and re.search(r"\bcodes?\b", norm):
+        floors.append((78, "Asks for gift-card codes, a one-way payment"))
+    if has("invest_promise") and re.search(r"\d[\d,\.]{2,}", norm):
+        floors.append((72, "Promises a return that no real investment guarantees"))
+    if has("romance_fee") and (money or re.search(r"\bpay\b", norm)):
+        floors.append((72, "Pairs a windfall story with an upfront payment"))
+    if has("loan_threat"):
+        floors.append((72, "Threatens you over a loan or debt"))
+    if has("swahili_prize") and has("swahili_fee"):
+        floors.append((72, "A win in Kiswahili that needs a fee first"))
+    if impersonated and (money or phone_present):
+        floors.append((75, "Uses a fake brand domain to collect money or a number"))
+    if has("prize_win") and (has("asks_id", "asks_bank") or money):
+        floors.append((60, "A prize that needs your personal details or a fee"))
+    if has("asks_id") and (has("avoid_losing", "sim_swap") or threat):
+        floors.append((65, "Wants your ID to stop your line being cut off"))
 
     if floors:
         total = max(total, max(f for f, _ in floors))
-        for f, label in floors:
-            spans.append({"start": 0, "end": 0, "label": label, "weight": 0,
-                          "category": "structural", "text": ""})
+        for _, label in floors:
+            reason_flags.append({
+                "start": 0, "end": 0, "label": label, "labels": [label], "weight": 0,
+                "category": "structural", "text": "", "structural": True,
+            })
 
     total = max(0, min(100, total))
     verdict = _score_to_verdict(total)
@@ -226,7 +254,7 @@ def analyze(text: str) -> dict:
     for s in merged:
         s["label"] = s["labels"][0]
 
-    pressure = [s["label"] for s in merged if s["weight"] > 0]
+    pressure = [s["label"] for s in merged if s["weight"] > 0] + [r["label"] for r in reason_flags]
     unique_pressure = list(dict.fromkeys(pressure))[:4]
 
     if verdict == "Looks Safe":
@@ -247,7 +275,7 @@ def analyze(text: str) -> dict:
         "verdict": verdict,
         "category": category,
         "tactic": copy["tactic"],
-        "flags": merged,
+        "flags": merged + reason_flags,
         "explanation": explanation,
         "advice": {"do": copy["do"], "avoid": copy["avoid"]},
         "engine": "rules",

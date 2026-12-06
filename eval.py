@@ -60,9 +60,14 @@ def report(items, title: str) -> None:
 
 def main() -> None:
     data = json.loads((ROOT / "data" / "testset.json").read_text(encoding="utf-8"))
-    report(data, "ALL")
-    report([d for d in data if d["split"] == "dev"], "DEV (tuned on)")
-    report([d for d in data if d["split"] == "holdout"], "HOLDOUT (never tuned)")
+    report(data, "ROUND 1 - ALL")
+    report([d for d in data if d["split"] == "dev"], "ROUND 1 - DEV (tuned on)")
+    report([d for d in data if d["split"] == "holdout"], "ROUND 1 - HOLDOUT")
+
+    r2_path = ROOT / "data" / "testset_round2.json"
+    if r2_path.exists():
+        r2 = json.loads(r2_path.read_text(encoding="utf-8"))
+        report(r2, "ROUND 2 - FRESH PROBES (written after tuning)")
 
 
 if __name__ == "__main__":

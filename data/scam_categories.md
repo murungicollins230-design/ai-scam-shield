@@ -104,6 +104,20 @@ Parcel fees, suspended accounts, "verify your login" pages.
 
 ---
 
+## 9. Advance-fee, romance and gift cards (`advance_fee`)
+
+"Invest 100,000, get 300,000 in 7 days." "I am an army captain with 2.5
+million dollars to ship to you." "Buy Google Play cards and send me the codes."
+
+- Tactic: greed, plus a small real payment in front of a large imaginary one
+- Signals: guaranteed or doubled returns, a stranger with a large sum to move,
+  an upfront shipping/customs/clearance fee, gift-card purchase with the codes
+  sent to the sender
+- Safe action: never pay to receive a larger sum, and never send gift-card
+  codes. Check the scheme with a regulator, not through the sender's links.
+
+---
+
 ## Scoring model
 
 Every signal carries a weight. Weights are summed, capped at 100, and mapped:

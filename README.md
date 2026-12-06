@@ -27,7 +27,7 @@ Most tools that detect this are built for US email and English banking. They mis
 3. **The trick, named** — urgency, fear, greed, fake authority, false trust, scarcity.
 4. **A checklist** — "do this now" and "don't do this", specific to the scam type.
 
-It works in about two seconds, on a phone, without an account.
+It works in a few seconds, on a phone, without an account.
 
 ## How it works
 
@@ -36,12 +36,15 @@ Two layers, on purpose:
 ```
 message ──▶ rules engine ──────────────────────────────▶ verdict + score + spans
               │  link analysis (offline, string only)
-              │  33 weighted phrase signals
+              │  43 weighted phrase signals
               │  structural rules (the shape of a scam)
               │  protective cues (negative weight)
               ▼
             optional LLM ──▶ plainer explanation
-              (fails → template explanation, verdict unchanged)
+              │               (when the rules already found signals)
+              └──────────────▶ cautious second opinion
+                              (only when the rules found nothing; may raise
+                               Looks Safe → Suspicious, never lowers)
 ```
 
 **Layer 1: the rules engine.** Every signal has a weight; weights sum and are capped at 100. Four bands:
@@ -58,6 +61,8 @@ Structural rules encode the *shape* of a scam rather than single words: a threat
 Protective cues carry **negative** weight. "Do not share your PIN", "no payment is required", "pay to the school account, not to any individual" all lower the score. This is what stops the app from crying wolf on every message that mentions a PIN.
 
 **Layer 2: the LLM.** Gemini rewrites the explanation in plain language. It never decides the verdict, never sets the score, and never produces the highlights. If it times out, errors, or there's no key, the app silently keeps the template text and shows "Rules engine (AI unavailable)". The demo cannot break because of an API.
+
+There is one narrow exception, on purpose: when the rules score a message **below 15**, the LLM is asked for a second opinion. It may raise "Looks Safe" to "Suspicious" and nothing else — it can never lower a verdict, never jump to Dangerous, and if it is unavailable the score stays as it was. This covers brand-new scam wording and Kiswahili/Luganda messages that the pattern list does not know yet.
 
 ### Link analysis is fully offline
 
@@ -77,20 +82,24 @@ This is a deliberate trade-off. Fetching user-supplied URLs server-side is an SS
 | Prize and promo scams | Greed + scarcity |
 | Bank, URA and government impersonation | Fake authority + fear |
 | Phishing links and fraudulent sites | Fear + urgency |
+| Advance-fee, romance and gift cards | Greed + a small upfront payment |
 
 Each category ships with its own explanation and its own two-column checklist. Details in [`data/scam_categories.md`](data/scam_categories.md).
 
 ## Test results
 
-40 hand-written messages in [`data/testset.json`](data/testset.json): 30 scams across all 8 categories, plus 10 **legitimate** messages designed as hard negatives (a real MTN debit alert, a real URA receipt, a genuine recruiter email, a friend asking for a loan, a real OTP, a real school fees reminder).
+Two sets, both reported.
 
-Split 25 dev / 15 holdout.
+**Round 1 — the original 40.** [`data/testset.json`](data/testset.json): 30 scams across all categories, plus 10 **legitimate** hard negatives (a real MTN debit alert, a real URA receipt, a genuine recruiter email, a friend asking for a loan, a real OTP, a real school fees reminder). Split 25 dev / 15 holdout.
+
+**Round 2 — fresh probes.** [`data/testset_round2.json`](data/testset_round2.json): 22 messages written by an independent reviewer after round 1 was built — 14 scams the first version missed (investment fraud, romance, gift cards, a courier link, a bare shortener, a spaced-out PIN, a loan threat, Kiswahili) and 8 legitimate messages it wrongly flagged (a genuine OTP, a friend asking for money, an invoice with an account number, a tax receipt, a courier notice, a bank debit alert, a job offer).
 
 | Set | Flag accuracy | Precision | Recall | Exact band |
 |---|---|---|---|---|
-| All 40 | 40/40 | 100% | 100% | 87.5% |
-| Dev (25) | 25/25 | 100% | 100% | 88.0% |
-| Holdout (15) | 15/15 | 100% | 100% | 86.7% |
+| Round 1, all 40 | 40/40 | 100% | 100% | 90.0% |
+| Round 1, dev (25) | 25/25 | 100% | 100% | 88.0% |
+| Round 1, holdout (15) | 15/15 | 100% | 100% | 93.3% |
+| Round 2, fresh probes (22) | 22/22 | 100% | 100% | 100% |
 
 Reproduce it yourself:
 
@@ -98,12 +107,12 @@ Reproduce it yourself:
 python eval.py
 ```
 
-**Read this before quoting those numbers.** They are measured on a small, synthetic, self-written set. The author printed holdout results while debugging, so the holdout is not truly unseen — treat 100% as optimistic. The real value of the table is the false-positive column: all 10 legitimate messages come back clean, including a genuine OTP and a real fees reminder that both contain the vocabulary of a scam. Five band disagreements remain, all one level apart and all in the cautious direction (over-warning, never a scam marked safe). Real-world validation is future work.
+**Read this before quoting those numbers.** Round 2 started at 10/22 correct, which is what a fresh set does to a score tuned on its own data. The fixes above were then written against round 2, so round 2 is no longer unseen either. Both sets are small, synthetic and now partially tuned-on: treat the numbers as a regression suite, not a benchmark. The strongest signal is the false-positive column: all 18 legitimate messages across both sets come back clean, including a genuine OTP, a real debit alert and a friend asking for money. The remaining band disagreements are one level apart and mostly over-warning. Real-world validation is future work.
 
 ## Limitations
 
 - **Synthetic test data.** 40 messages is a start, not a benchmark.
-- **English only.** Luganda, Swahili and Sheng coverage is future work; the signal layer is designed to take more languages.
+- **Strong English, basic Kiswahili and Luganda.** Core scam vocabulary is covered in those two languages; Sheng, full Luganda grammar and other regional languages are future work. The LLM second opinion helps with wording the rules have not seen.
 - **Text only.** No screenshot/OCR input yet.
 - **No link fetching** (deliberate, see above), so a scam site that uses a clean domain and a redirect chain can pass the URL checks. The message-level signals usually still catch it.
 - **Free hosting is slow to wake.** The instance sleeps after inactivity; the first load can take ~50 seconds. Open it a few minutes before a demo.
@@ -153,8 +162,9 @@ app/
     signals.py       weighted signals, brand table, category copy
 static/index.html    single-page frontend, no build step, no CDN
 data/
-  scam_categories.md the 8 categories and their tactics
-  testset.json       40 labelled messages
+  scam_categories.md the 9 categories and their tactics
+  testset.json       40 labelled messages (round 1)
+  testset_round2.json 22 fresh probes written after round 1
 eval.py              metrics and confusion output
 render.yaml          one-click deploy
 ```

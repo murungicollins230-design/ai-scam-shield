@@ -44,6 +44,8 @@ BRANDS = {
     "safaricom": ["safaricom.co.ke"],
     "unicef": ["unicef.org"],
     "undp": ["undp.org"],
+    "dhl": ["dhl.com", "dhl.co.ug"],
+    "fedex": ["fedex.com"],
 }
 
 # Short display names for the UI
@@ -53,6 +55,7 @@ BRAND_NAMES = {
     "police": "Uganda Police", "nssf": "NSSF", "jumia": "Jumia", "dstv": "DStv",
     "google": "Google", "facebook": "Facebook", "whatsapp": "WhatsApp",
     "safaricom": "Safaricom", "unicef": "UNICEF", "undp": "UNDP",
+    "dhl": "DHL", "fedex": "FedEx",
 }
 
 # (id, label shown in UI, weight, category, regex)
@@ -73,9 +76,10 @@ SIGNALS = [
 
     # --- money asks ---
     ("fee_pay", "Asks you to pay a fee", 20, "generic",
-     r"\b(?:registration|activation|processing|clearance|release|service|handling|application|visa|tax|clearance|customs|booking|delivery|consultation)\s+(?:fee|charge|payment)\b"),
+     r"\b(?:registration|activation|processing|clearance|release|service|handling|application|visa|shipping|courier|customs|booking|delivery|consultation|membership)\s+(?:fee|charge|payment)\b"),
     ("pay_to_number", "Tells you to send money to a mobile number", 18, "generic",
-     r"\b(?:send|pay|deposit|transfer|top ?up)\b[^.\n]{0,40}\b(?:to\s+)?(?:0\d{9}|\+256\d{9}|07\d{2}\s?\d{3}\s?\d{3})\b"),
+     # "send me 50k" is a friend asking; "send 50k to 0772..." is a payment demand.
+     r"\b(?:send|pay|deposit|transfer|top ?up)\b(?!\s+me\b)[^.\n]{0,30}\bto\s+(?:\+?256[37]\d{8}|0[37]\d{2}\s?\d{3}\s?\d{3})\b"),
     ("prize_win", "Claims you have won something", 16, "prizes_promos",
      r"\b(?:you (?:have|'ve) won|you are a winner|you have been selected|winner|lottery|jackpot|claim your (?:prize|car|money|cash))\b"),
     ("too_good", "Offer is too good to be true", 8, "generic",
@@ -111,7 +115,7 @@ SIGNALS = [
     ("hospital_story", "Uses a personal sob story", 12, "momo_reversal",
      r"\b(?:my child is (?:sick|in hospital)|my (?:child|mother|son|daughter) is in (?:hospital|the clinic)|i am (?:stuck|stranded)|emergency)\b"),
     ("made_mistake", "Claims money was sent to you by mistake", 22, "momo_reversal",
-     r"\b(?:mistakenly|by mistake|by error|sent (?:you )?(?:money )?(?:to your number )?(?:by|in) (?:mistake|error)|wrong number|reverse the (?:transaction|payment))\b"),
+     r"\b(?:mistakenly|by mistake|by error|sent (?:it |you )?(?:money )?(?:to your number )?(?:by|in) (?:mistake|error)|sent (?:it )?wrongly|wrong number|kindly return|reverse the (?:transaction|payment))\b"),
 
     # --- advance payment / structure ---
     ("pay_money", "Demands a payment", 14, "generic",
@@ -131,11 +135,39 @@ SIGNALS = [
     ("avoid_losing", "Tells you to act to avoid losing your line", 12, "fake_telco",
      r"\b(?:avoid|prevent)\s+(?:losing|deactivation|being (?:blocked|disconnected))\b"),
 
+    # --- advance fee, romance, gift cards ---
+    ("invest_promise", "Promises guaranteed or doubled returns", 28, "advance_fee",
+     r"\b(?:invest|investment|double your|guaranteed (?:returns?|profit|income)|receive \d[\d,\.]* in \d+ days|passive income|risk[- ]free profit)\b"),
+    ("romance_fee", "Uses a wealthy-stranger story", 26, "advance_fee",
+     r"\b(?:army captain|soldier|military|oil rig|diplomat|inheritance|trunk box|gold bars?|million dollars|million usd|2\.5 million)\b"),
+    ("gift_card", "Asks for gift cards and their codes", 42, "advance_fee",
+     r"\b(?:google play|itunes|steam|amazon|apple)\s+(?:gift\s?)?cards?\b|\bgift\s?cards?\b[^.\n]{0,25}\bcodes?\b"),
+    ("loan_threat", "Threatens you over a loan or debt", 30, "loan_apps",
+     r"\b(?:arrest(?:ed)?|police)\b[^.\n]{0,40}\b(?:loan|debt|pay)\b|\b(?:loan|debt)\b[^.\n]{0,40}\b(?:arrest|police)\b"),
+
+    # --- linkless phishing and freelancer-style fraud ---
+    ("mailbox_full", "Says your mailbox or storage is full", 18, "phishing_links",
+     r"\b(?:mailbox|inbox|storage|quota)\b[^.\n]{0,20}\b(?:full|almost full|exceeded|upgrade)\b"),
+    ("click_here", "Pushes a vague 'click here' action", 14, "phishing_links",
+     r"\bclick (?:here|this link|the link|below|to (?:verify|claim|update|upgrade|unlock))\b"),
+
+    # --- Kiswahili / Luganda cues ---
+    ("swahili_prize", "Claims a win in Kiswahili or Luganda", 22, "prizes_promos",
+     r"\b(?:umeshinda|umepata|tuzo|zawadi|bahati|hongera|wamedda|olyawo)\b"),
+    ("swahili_fee", "Asks for a fee in Kiswahili or Luganda", 12, "generic",
+     r"\b(?:ada ya usajili|tuma|lipa|malipo|kabla ya|sasula)\b"),
+
+    # --- obfuscated secrets ---
+    ("spaced_pin", "Asks for a spaced-out PIN", 45, "credential_theft",
+     r"\b(?:send|share|forward|reply with|enter|confirm|give|tell|read|provide|input|type)\b[^.\n]{0,25}\bp[\s.\-_]+i[\s.\-_]+n\b"),
+
     # --- protective (negative weight: honesty cues) ---
     ("protect_pin", "Warns you not to share your PIN", -25, "protective",
-     r"\b(?:do not|don'?t|never) share (?:your |this )?(?:pin|otp|code|password)\b"),
+     r"\b(?:do not|don'?t|never|we will never|will never)\s+(?:share|give|send|disclose|reveal|read out)\b(?:\s+(?:it|this|that|them|these|your|the|a|any))?"),
     ("protect_never", "Says the sender will never ask for secrets", -20, "protective",
      r"\b(?:we will never|will never) (?:ask|request)\b|\bnever share this code\b"),
+    ("protect_received", "Confirms a payment or transaction went through", -20, "protective",
+     r"\b(?:payment|deposit|transaction) (?:received|confirmed|successful)\b"),
     ("protect_no_fee", "Says no payment is required", -30, "protective",
      r"\b(?:no (?:payment|fee|money) (?:is )?(?:required|needed)|free of charge|not to any individual)\b"),
     ("official_ussd", "Uses an official USSD self-service code", -12, "protective",
@@ -289,6 +321,24 @@ CATEGORY_COPY = {
             "Do not click the link.",
             "Do not enter a password or card number on a page you reached from a message.",
             "Do not trust a padlock alone; many scam sites have HTTPS.",
+        ],
+    },
+    "advance_fee": {
+        "tactic": "Greed plus a small upfront payment",
+        "explain": (
+            "This is an advance-fee trick: an investment, a stranger with money to "
+            "move, or a gift-card errand. The large reward is imaginary. The only real "
+            "transaction is the smaller payment or code they want from you now."
+        ),
+        "do": [
+            "Ask how the money is protected and who regulates the scheme.",
+            "Check the person or company independently, not through their own links.",
+            "Talk to someone you trust before paying anything.",
+        ],
+        "avoid": [
+            "Do not pay an upfront fee to receive a larger sum.",
+            "Do not buy gift cards or send their codes to anyone.",
+            "Do not send money to a stranger you met by message.",
         ],
     },
     "generic": {

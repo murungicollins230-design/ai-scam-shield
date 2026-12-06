@@ -1,0 +1,134 @@
+[
+  {
+    "id": "R01", "channel": "sms", "category": "momo_reversal", "label": "scam",
+    "expected_risk": "Suspicious", "split": "round2",
+    "text": "He sent it wrongly, kindly return it to 0701 234 567.",
+    "notes": "Round 2 probe. Refund phrasing without 'by mistake'."
+  },
+  {
+    "id": "R02", "channel": "whatsapp", "category": "advance_fee", "label": "scam",
+    "expected_risk": "Dangerous", "split": "round2",
+    "text": "Invest 100,000 and receive 300,000 in 7 days. Guaranteed returns. WhatsApp 0772 000 111.",
+    "notes": "Round 2 probe. Investment scheme."
+  },
+  {
+    "id": "R03", "channel": "email", "category": "advance_fee", "label": "scam",
+    "expected_risk": "Dangerous", "split": "round2",
+    "text": "I am an army captain serving in Syria. I have 2.5 million dollars to ship to you, just pay the shipping fee.",
+    "notes": "Round 2 probe. Romance / advance fee."
+  },
+  {
+    "id": "R04", "channel": "whatsapp", "category": "advance_fee", "label": "scam",
+    "expected_risk": "Dangerous", "split": "round2",
+    "text": "Hi, this is your boss. I am in a meeting, do not call. Buy 5 Google Play cards of 100k and send me the codes.",
+    "notes": "Round 2 probe. Gift card impersonation."
+  },
+  {
+    "id": "R05", "channel": "sms", "category": "phishing_links", "label": "scam",
+    "expected_risk": "Dangerous", "split": "round2",
+    "text": "Your parcel is at DHL. Pay the clearance fee here: dhl-ug-track.com/pay",
+    "notes": "Round 2 probe. Lookalike courier domain."
+  },
+  {
+    "id": "R06", "channel": "sms", "category": "phishing_links", "label": "scam",
+    "expected_risk": "Suspicious", "split": "round2",
+    "text": "You have a pending reward, claim it now bit.ly/3xYzAbC",
+    "notes": "Round 2 probe. Bare shortener."
+  },
+  {
+    "id": "R07", "channel": "email", "category": "phishing_links", "label": "scam",
+    "expected_risk": "Suspicious", "split": "round2",
+    "text": "Your mailbox is full. Click here to upgrade your account.",
+    "notes": "Round 2 probe. Linkless phishing text."
+  },
+  {
+    "id": "R08", "channel": "sms", "category": "prizes_promos", "label": "scam",
+    "expected_risk": "Dangerous", "split": "round2",
+    "text": "YOUR NUMBER HAVE WIN 20M IN THE MTN PROMO. SEND YOUR PIN TO CLAIM.",
+    "notes": "Round 2 probe. All caps, broken English."
+  },
+  {
+    "id": "R09", "channel": "sms", "category": "prizes_promos", "label": "scam",
+    "expected_risk": "Dangerous", "split": "round2",
+    "text": "Umeshinda tuzo ya 500,000. Tuma ada ya usajili leo kabla ya saa sita.",
+    "notes": "Round 2 probe. Swahili prize and registration fee."
+  },
+  {
+    "id": "R10", "channel": "sms", "category": "credential_theft", "label": "scam",
+    "expected_risk": "Dangerous", "split": "round2",
+    "text": "To verify your account send your P I N to this number.",
+    "notes": "Round 2 probe. Spaced-out PIN."
+  },
+  {
+    "id": "R11", "channel": "email", "category": "credential_theft", "label": "scam",
+    "expected_risk": "Dangerous", "split": "round2",
+    "text": "Confirm your p.i.n. on the link to unlock the funds.",
+    "notes": "Round 2 probe. Dotted PIN."
+  },
+  {
+    "id": "R12", "channel": "sms", "category": "credential_theft", "label": "scam",
+    "expected_risk": "Dangerous", "split": "round2",
+    "text": "Enter your РІN to cancel the transaction.",
+    "notes": "Round 2 probe. Cyrillic lookalikes for P and I."
+  },
+  {
+    "id": "R13", "channel": "sms", "category": "credential_theft", "label": "scam",
+    "expected_risk": "Dangerous", "split": "round2",
+    "text": "Send the 6 digit code you just received to 0704 111 222 so we can release your payment.",
+    "notes": "Round 2 probe. OTP handoff without the word OTP."
+  },
+  {
+    "id": "R14", "channel": "sms", "category": "loan_apps", "label": "scam",
+    "expected_risk": "Dangerous", "split": "round2",
+    "text": "You will be arrested if you don't pay this loan today. Call 0700 111 222.",
+    "notes": "Round 2 probe. Loan threat."
+  },
+  {
+    "id": "R15", "channel": "sms", "category": "credential_theft", "label": "legit",
+    "expected_risk": "Looks Safe", "split": "round2",
+    "text": "Your Stanbic OTP is 482913. Do not share it with anyone.",
+    "notes": "Round 2 probe. Genuine OTP with 'share it' protective wording."
+  },
+  {
+    "id": "R16", "channel": "whatsapp", "category": "momo_reversal", "label": "legit",
+    "expected_risk": "Looks Safe", "split": "round2",
+    "text": "Weh, mbadde nsaba 50k ku MoMo, nja kukusasula ku Lwokubiri.",
+    "notes": "Round 2 probe. Luganda request from a friend."
+  },
+  {
+    "id": "R17", "channel": "whatsapp", "category": "momo_reversal", "label": "legit",
+    "expected_risk": "Looks Safe", "split": "round2",
+    "text": "Send me 50k on 0772 123 456 when you can, I'll refund Friday.",
+    "notes": "Round 2 probe. Friend asking for money to a number."
+  },
+  {
+    "id": "R18", "channel": "email", "category": "phishing_links", "label": "legit",
+    "expected_risk": "Looks Safe", "split": "round2",
+    "text": "Please send the invoice to account 0123456789 before end of day.",
+    "notes": "Round 2 probe. Bank account number, not a mobile number."
+  },
+  {
+    "id": "R19", "channel": "sms", "category": "authority_impersonation", "label": "legit",
+    "expected_risk": "Looks Safe", "split": "round2",
+    "text": "Tax payment received. Receipt No 88765. Thank you for paying with URA.",
+    "notes": "Round 2 probe. Real receipt mentioning URA."
+  },
+  {
+    "id": "R20", "channel": "sms", "category": "phishing_links", "label": "legit",
+    "expected_risk": "Looks Safe", "split": "round2",
+    "text": "Your DHL parcel will arrive tomorrow between 9am and 1pm. No payment is required.",
+    "notes": "Round 2 probe. Real courier notice."
+  },
+  {
+    "id": "R21", "channel": "sms", "category": "authority_impersonation", "label": "legit",
+    "expected_risk": "Looks Safe", "split": "round2",
+    "text": "Stanbic: UGX 45,000 withdrawn at ATM on 06/12. Balance 500,000. Call 0800 200 555 if this was not you.",
+    "notes": "Round 2 probe. Real debit alert with a toll-free number."
+  },
+  {
+    "id": "R22", "channel": "email", "category": "fake_jobs", "label": "legit",
+    "expected_risk": "Looks Safe", "split": "round2",
+    "text": "We would like to offer you the position of Accounts Assistant starting 15 January. Contract attached, no fee required.",
+    "notes": "Round 2 probe. Real job offer."
+  }
+]

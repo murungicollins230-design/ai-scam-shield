@@ -89,6 +89,10 @@
   .do li::marker{color:var(--safe)} .dont li::marker{color:var(--danger)}
 
   .note{color:var(--muted);font-size:.78rem;margin-top:14px}
+  .report{
+    margin:14px 0 0;padding:10px 12px;background:#f3f7fb;border:1px solid var(--line);
+    border-radius:10px;font-size:.85rem;color:#24405c;
+  }
   .engine{
     display:inline-flex;align-items:center;gap:6px;font-size:.75rem;color:#31597c;
     background:#eef4fb;border:1px solid var(--line);border-radius:99px;padding:3px 9px;
@@ -179,7 +183,8 @@ function esc(s){
 }
 
 function highlight(text, flags){
-  const f = (flags || []).filter(x => x.end > x.start).sort((a,b) => a.start - b.start);
+  const f = (flags || []).filter(x => x.end > x.start && (x.weight || 0) >= 0)
+                          .sort((a,b) => a.start - b.start);
   let html = "", pos = 0;
   for (const s of f){
     if (s.start < pos) continue;
@@ -195,7 +200,9 @@ function highlight(text, flags){
 function render(d){
   const v = COLORS[d.verdict] || COLORS["Suspicious"];
   const flags = d.flags || [];
-  const labels = [...new Set(flags.map(f => f.label))];
+  // Protective cues carry negative weight; they are not red flags.
+  const raised = flags.filter(f => (f.weight || 0) >= 0);
+  const labels = [...new Set(raised.flatMap(f => (f.labels && f.labels.length) ? f.labels : [f.label]))];
 
   out.innerHTML =
     '<div class="card">' +
@@ -223,7 +230,8 @@ function render(d){
     '<div class="card"><div class="cols">' +
       '<div class="do"><h2>Do this now</h2><ul>' + d.advice.do.map(x => "<li>" + esc(x) + "</li>").join("") + '</ul></div>' +
       '<div class="dont"><h2>Don\'t do this</h2><ul>' + d.advice.avoid.map(x => "<li>" + esc(x) + "</li>").join("") + '</ul></div>' +
-    '</div><p class="note">' + esc(d.disclaimer || "") + '</p></div>';
+    '</div><p class="report"><strong>Report it:</strong> Uganda Police 999 or 112, your bank on the number printed on your card, or your telco\'s official care line. Never use a number from the suspicious message itself.</p>' +
+    '<p class="note">' + esc(d.disclaimer || "") + '</p></div>';
 }
 
 async function check(){

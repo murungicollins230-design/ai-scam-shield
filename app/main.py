@@ -35,8 +35,12 @@ _llm_budget = {"day": None, "used": 0}
 
 
 def _client(request: Request) -> str:
+    # Render/proxies append the real address; the first entry is caller-controlled.
     fwd = request.headers.get("x-forwarded-for", "")
-    return (fwd.split(",")[0].strip() or (request.client.host if request.client else "anon"))
+    parts = [p.strip() for p in fwd.split(",") if p.strip()]
+    if parts:
+        return parts[-1]
+    return request.client.host if request.client else "anon"
 
 
 def _allowed(ip: str) -> bool:
@@ -96,10 +100,26 @@ def api_analyze(payload: Payload, request: Request):
     result["engine"] = "rules"
 
     if llm.available() and _llm_budget_ok():
-        better = llm.rewrite_explanation(text, result)
-        if better:
-            result["llm_explanation"] = better
-            result["engine"] = "rules+llm"
+        if result["score"] < 15:
+            # Rules found nothing. Ask for a cautious second opinion that can only
+            # raise Looks Safe -> Suspicious, never lower a verdict.
+            second = llm.second_opinion(text, result)
+            if second and second["suspicious"]:
+                result["score"] = max(result["score"], 20)
+                result["verdict"] = "Suspicious"
+                result["flags"].append({
+                    "start": 0, "end": 0, "weight": 0,
+                    "label": "AI sees signs this pattern list may not know",
+                    "category": "llm", "text": "", "structural": True,
+                })
+                result["explanation"] = second["reason"]
+                result["llm_explanation"] = second["reason"]
+                result["engine"] = "rules+llm"
+        else:
+            better = llm.rewrite_explanation(text, result)
+            if better:
+                result["llm_explanation"] = better
+                result["engine"] = "rules+llm"
 
     result["input_length"] = len(text)
     return result
