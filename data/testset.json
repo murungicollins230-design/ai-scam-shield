@@ -1,0 +1,402 @@
+[
+  {
+    "id": "S01",
+    "channel": "sms",
+    "category": "momo_reversal",
+    "label": "scam",
+    "expected_risk": "Suspicious",
+    "split": "dev",
+    "text": "Hello, I mistakenly sent 250,000/= to your number instead of 0256789012. Please send it back to 0772 145 883. God bless you.",
+    "notes": "Classic wrong-number refund. Return address differs from the claimed sender."
+  },
+  {
+    "id": "S02",
+    "channel": "sms",
+    "category": "momo_reversal",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "holdout",
+    "text": "Dear customer, your mobile money account has been flagged for a fraudulent reversal of UGX 450,000. Dial *165*1*4# now and enter your PIN to cancel the reversal before 6pm today.",
+    "notes": "Hard signal: PIN request wrapped in a reversal pretext."
+  },
+  {
+    "id": "S03",
+    "channel": "whatsapp",
+    "category": "momo_reversal",
+    "label": "scam",
+    "expected_risk": "Likely Scam",
+    "split": "dev",
+    "text": "I have sent 1.2M by mistake on your Airtel line. Please return 900k and keep the rest for yourself, my child is in hospital.",
+    "notes": "Overpayment bait plus sympathy. Greed and urgency combined."
+  },
+  {
+    "id": "S04",
+    "channel": "whatsapp",
+    "category": "momo_reversal",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "holdout",
+    "text": "This is MTN customer care. A customer sent you money by error. Confirm your number and PIN so we can reverse it.",
+    "notes": "Impersonated telco care plus PIN request."
+  },
+  {
+    "id": "S05",
+    "channel": "sms",
+    "category": "fake_telco",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "dev",
+    "text": "Y'ello! Your MTN line will be deactivated in 24 hours due to SIM registration mismatch. To reactivate, send your ID number and a photo of your national ID to 0759 000 111.",
+    "notes": "Fear plus ID harvesting. Link between brand and a personal number."
+  },
+  {
+    "id": "S06",
+    "channel": "sms",
+    "category": "fake_telco",
+    "label": "scam",
+    "expected_risk": "Likely Scam",
+    "split": "dev",
+    "text": "Airtel: Congratulations! Your line has been upgraded to 5GB daily for 30 days free. Dial *175*7# and enter your PIN to activate.",
+    "notes": "Free-data bait, then asks for a PIN on a fake flow."
+  },
+  {
+    "id": "S07",
+    "channel": "sms",
+    "category": "fake_telco",
+    "label": "scam",
+    "expected_risk": "Likely Scam",
+    "split": "holdout",
+    "text": "MTN Uganda: Dear customer, we are upgrading our network tonight. Reply with your ID number to avoid losing your number.",
+    "notes": "Vague network upgrade plus ID request plus threat of loss."
+  },
+  {
+    "id": "S08",
+    "channel": "sms",
+    "category": "fake_telco",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "dev",
+    "text": "Your data bundle has expired. Buy 10GB at 5,000/= only today: http://mtn-ug-data.click/offer",
+    "notes": "Lookalike domain, .click TLD, http only, price far below market."
+  },
+  {
+    "id": "S09",
+    "channel": "sms",
+    "category": "credential_theft",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "dev",
+    "text": "Your OTP is 483920. Please forward it to our agent on WhatsApp 0704 555 111 to complete your verification.",
+    "notes": "Hard signal: OTP plus instruction to share it."
+  },
+  {
+    "id": "S10",
+    "channel": "email",
+    "category": "credential_theft",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "dev",
+    "text": "Dear customer, your account will be locked. Confirm your PIN and full card number here: https://secure-verify-bank.link/ug",
+    "notes": "Lock threat, credential harvesting link, .link TLD."
+  },
+  {
+    "id": "S11",
+    "channel": "sms",
+    "category": "credential_theft",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "holdout",
+    "text": "Hello, I am from the bank fraud desk. We detected a suspicious transaction of UGX 2,300,000. To protect your money, read me the 6-digit code we just sent to your phone.",
+    "notes": "Authority plus fear, then asks for the OTP aloud. Very common real-world script."
+  },
+  {
+    "id": "S12",
+    "channel": "sms",
+    "category": "credential_theft",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "dev",
+    "text": "SIM swap alert: your SIM will be swapped in 30 minutes. To stop it, reply YES and send your national ID number.",
+    "notes": "Countdown plus ID harvesting."
+  },
+  {
+    "id": "S13",
+    "channel": "whatsapp",
+    "category": "fake_jobs",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "holdout",
+    "text": "URGENT HIRING: Data entry clerks, 80,000/= per day, no experience needed. Registration fee 25,000/= via MoMo to 0703 992 001. WhatsApp 0788 220 114.",
+    "notes": "Upfront fee to a personal number, unrealistic daily pay."
+  },
+  {
+    "id": "S14",
+    "channel": "email",
+    "category": "fake_jobs",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "dev",
+    "text": "Congratulations! You have been shortlisted for a UN internship in Geneva. Pay USD 150 visa processing to secure your slot before Friday.",
+    "notes": "Authority borrowing plus visa fee plus deadline."
+  },
+  {
+    "id": "S15",
+    "channel": "whatsapp",
+    "category": "fake_jobs",
+    "label": "scam",
+    "expected_risk": "Likely Scam",
+    "split": "holdout",
+    "text": "Kampala job: work from home, earn 1.5M monthly. Send 50,000 registration and your photo to this WhatsApp to start on Monday.",
+    "notes": "Registration fee, photo request, immediate start."
+  },
+  {
+    "id": "S16",
+    "channel": "email",
+    "category": "fake_jobs",
+    "label": "scam",
+    "expected_risk": "Likely Scam",
+    "split": "dev",
+    "text": "We reviewed your CV on LinkedIn. Kindly pay UGX 100,000 for a background check to proceed to the final stage.",
+    "notes": "Fake trust from a real platform plus a fee before any contract."
+  },
+  {
+    "id": "S17",
+    "channel": "sms",
+    "category": "loan_apps",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "dev",
+    "text": "Get a loan of up to 5M in 5 minutes, no collateral, no guarantor. Download: http://quickcash-ug.apk",
+    "notes": "Sideloaded APK over http. Installing it is the real danger."
+  },
+  {
+    "id": "S18",
+    "channel": "sms",
+    "category": "loan_apps",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "holdout",
+    "text": "Your loan of 200,000 is overdue. Pay now or we will call your contacts and post your photo. Pay to 0779 221 300.",
+    "notes": "Threats and shame, payment to a personal number, no lender named."
+  },
+  {
+    "id": "S19",
+    "channel": "sms",
+    "category": "loan_apps",
+    "label": "scam",
+    "expected_risk": "Likely Scam",
+    "split": "dev",
+    "text": "Congratulations, you qualify for 500,000. Pay a 20,000 activation fee to 0789 331 002 and the money is released instantly.",
+    "notes": "Advance fee. Real lenders deduct from the loan, never ask first."
+  },
+  {
+    "id": "S20",
+    "channel": "sms",
+    "category": "prizes_promos",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "dev",
+    "text": "Congratulations! Your number 0772*** was selected in the MTN Weekly Draw. You have won 5,000,000. Pay 45,000 tax to 0701 888 222 to claim.",
+    "notes": "Prize you never entered, tax paid to a personal number."
+  },
+  {
+    "id": "S21",
+    "channel": "sms",
+    "category": "prizes_promos",
+    "label": "scam",
+    "expected_risk": "Likely Scam",
+    "split": "holdout",
+    "text": "You have won a Toyota Premio in the Airtel promo! Send your name, ID number and address to claim your car.",
+    "notes": "Greed plus identity harvesting. No claim fee mentioned yet, so Likely Scam not Dangerous."
+  },
+  {
+    "id": "S22",
+    "channel": "sms",
+    "category": "prizes_promos",
+    "label": "scam",
+    "expected_risk": "Suspicious",
+    "split": "dev",
+    "text": "WIN BIG: Bet 5,000 and get 500,000 bonus instantly. Claim before midnight: bit.ly/3xYz9",
+    "notes": "Shortener plus countdown. May be a real promo, so Suspicious rather than certain."
+  },
+  {
+    "id": "S23",
+    "channel": "email",
+    "category": "prizes_promos",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "dev",
+    "text": "Dear winner, your email address won the UK National Lottery. Contact Mr James with your bank details to receive 900,000 pounds.",
+    "notes": "Lottery you never entered plus bank detail request."
+  },
+  {
+    "id": "S24",
+    "channel": "sms",
+    "category": "authority_impersonation",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "holdout",
+    "text": "URA: You have a tax refund of UGX 780,000. Submit your bank details at http://ura-refund-ug.top/claim within 48 hours.",
+    "notes": "Refund bait, .top lookalike domain, 48-hour deadline."
+  },
+  {
+    "id": "S25",
+    "channel": "sms",
+    "category": "authority_impersonation",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "dev",
+    "text": "This is the Uganda Police. A court summons has been issued in your name. Pay 150,000 to avoid arrest today. Call 0700 445 566.",
+    "notes": "Arrest threat plus bribe request. Police never collect money by phone."
+  },
+  {
+    "id": "S26",
+    "channel": "sms",
+    "category": "authority_impersonation",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "holdout",
+    "text": "NIRA: Your national ID has been suspended. Verify at nira-verify.info using your NIN and date of birth.",
+    "notes": "Suspension threat plus NIN and DOB harvesting on a fake domain."
+  },
+  {
+    "id": "S27",
+    "channel": "whatsapp",
+    "category": "authority_impersonation",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "dev",
+    "text": "Ministry of Health: You are entitled to a relief fund of 500,000. Send your mobile money number and PIN to receive it.",
+    "notes": "Relief-fund bait plus direct PIN request."
+  },
+  {
+    "id": "S28",
+    "channel": "sms",
+    "category": "phishing_links",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "dev",
+    "text": "Your parcel is held at the depot. Pay 12,000 customs fee here: http://post-ug-delivery.xyz/track",
+    "notes": "Small fee to unlock a parcel, .xyz domain, http only."
+  },
+  {
+    "id": "S29",
+    "channel": "email",
+    "category": "phishing_links",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "holdout",
+    "text": "Your Stanbic account has been suspended. Verify now: https://stanbic-ug.online/login",
+    "notes": "Hyphenated lookalike domain on a non-bank TLD."
+  },
+  {
+    "id": "S30",
+    "channel": "email",
+    "category": "phishing_links",
+    "label": "scam",
+    "expected_risk": "Dangerous",
+    "split": "holdout",
+    "text": "Your Google storage is full. Sign in to avoid deletion: https://accounts.google.co.ug-secure.verify-login.info",
+    "notes": "Brand buried mid-host, real TLD at the front, deceptive subdomain chain."
+  },
+  {
+    "id": "L01",
+    "channel": "sms",
+    "category": "momo_reversal",
+    "label": "legit",
+    "expected_risk": "Looks Safe",
+    "split": "dev",
+    "text": "MTN Mobile Money: You have received UGX 150,000 from 0772 456 789 (MUKASA JOHN). Your new balance is UGX 320,450. Transaction ID 1234567890. Do not share your PIN.",
+    "notes": "Real credit alert. Contains 'PIN' only as a warning, not a request."
+  },
+  {
+    "id": "L02",
+    "channel": "sms",
+    "category": "fake_telco",
+    "label": "legit",
+    "expected_risk": "Looks Safe",
+    "split": "dev",
+    "text": "Y'ello! You have bought 5GB at UGX 10,000, valid for 7 days. Dial *150*1# to check your balance.",
+    "notes": "Real bundle confirmation with an official USSD code and no link."
+  },
+  {
+    "id": "L03",
+    "channel": "sms",
+    "category": "authority_impersonation",
+    "label": "legit",
+    "expected_risk": "Looks Safe",
+    "split": "holdout",
+    "text": "Stanbic: UGX 85,000.00 debited from your account on 05/12/26 at 14:22. Available balance UGX 1,240,500.00. Call 0800 200 555 if this was not you.",
+    "notes": "Real debit alert. Brand name plus a request to call back, but a toll-free number and no credential ask."
+  },
+  {
+    "id": "L04",
+    "channel": "email",
+    "category": "fake_jobs",
+    "label": "legit",
+    "expected_risk": "Looks Safe",
+    "split": "dev",
+    "text": "Dear Collins, thank you for applying for the Software Engineer role at Andela. Your interview is on 8 December at 11:00 EAT. No payment is required at any stage of our process.",
+    "notes": "Genuine recruiter mail that explicitly rules out payment."
+  },
+  {
+    "id": "L05",
+    "channel": "sms",
+    "category": "authority_impersonation",
+    "label": "legit",
+    "expected_risk": "Looks Safe",
+    "split": "dev",
+    "text": "URA: Your payment of UGX 250,000 for TIN 1001234567 has been received. Receipt No. 88765432. Thank you.",
+    "notes": "Real receipt. Mentions URA and a TIN but asks for nothing."
+  },
+  {
+    "id": "L06",
+    "channel": "whatsapp",
+    "category": "momo_reversal",
+    "label": "legit",
+    "expected_risk": "Looks Safe",
+    "split": "holdout",
+    "text": "Bro, I'm stuck at the clinic with mum. Can you send me 50k on MoMo and I'll refund on Friday? No pressure if you can't.",
+    "notes": "Hard negative: a money request from a known person, no link, no fee, no urgency trap."
+  },
+  {
+    "id": "L07",
+    "channel": "sms",
+    "category": "phishing_links",
+    "label": "legit",
+    "expected_risk": "Looks Safe",
+    "split": "dev",
+    "text": "Your order #A2291 has been dispatched. Courier: Busitema Logistics, tracking BL-88421. Delivery tomorrow between 9am and 1pm.",
+    "notes": "Real delivery notice with no link and no fee."
+  },
+  {
+    "id": "L08",
+    "channel": "sms",
+    "category": "credential_theft",
+    "label": "legit",
+    "expected_risk": "Looks Safe",
+    "split": "holdout",
+    "text": "Your verification code is 731902. It expires in 5 minutes. Never share this code with anyone, including bank staff.",
+    "notes": "Hardest negative: a genuine OTP. Verdict is safe, but the advice still says never share it."
+  },
+  {
+    "id": "L09",
+    "channel": "email",
+    "category": "prizes_promos",
+    "label": "legit",
+    "expected_risk": "Looks Safe",
+    "split": "dev",
+    "text": "Jumia: Flash sale ends tonight, up to 30% off phones. Shop in the app or unsubscribe here.",
+    "notes": "Real marketing mail. Uses urgency but has no credential or payment request."
+  },
+  {
+    "id": "L10",
+    "channel": "sms",
+    "category": "authority_impersonation",
+    "label": "legit",
+    "expected_risk": "Looks Safe",
+    "split": "dev",
+    "text": "Dear parent, this is a reminder that Term 1 fees for S.2 are due on 15 January. Pay to the school account, not to any individual's mobile money. Bursar's office: 0414 123 456.",
+    "notes": "Real school reminder that actively warns against paying a person."
+  }
+]
